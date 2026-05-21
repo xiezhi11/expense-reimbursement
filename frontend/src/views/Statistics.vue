@@ -30,9 +30,6 @@
                         <el-option label="待主管审批" value="PENDING_APPROVAL" />
                         <el-option label="主管已通过" value="MANAGER_APPROVED" />
                         <el-option label="主管已驳回" value="MANAGER_REJECTED" />
-                        <el-option label="待超额审批" value="PENDING_SPECIAL_APPROVAL" />
-                        <el-option label="超额已通过" value="SPECIAL_APPROVED" />
-                        <el-option label="超额已驳回" value="SPECIAL_REJECTED" />
                         <el-option label="待财务复核" value="PENDING_FINANCE" />
                         <el-option label="财务已通过" value="FINANCE_APPROVED" />
                         <el-option label="财务已驳回" value="FINANCE_REJECTED" />
@@ -201,9 +198,6 @@ export default {
                 PENDING_APPROVAL: '待主管审批',
                 MANAGER_APPROVED: '主管已通过',
                 MANAGER_REJECTED: '主管已驳回',
-                PENDING_SPECIAL_APPROVAL: '待超额审批',
-                SPECIAL_APPROVED: '超额已通过',
-                SPECIAL_REJECTED: '超额已驳回',
                 PENDING_FINANCE: '待财务复核',
                 FINANCE_APPROVED: '财务已通过',
                 FINANCE_REJECTED: '财务已驳回',
@@ -218,9 +212,6 @@ export default {
                 PENDING_APPROVAL: 'warning',
                 MANAGER_APPROVED: 'primary',
                 MANAGER_REJECTED: 'danger',
-                PENDING_SPECIAL_APPROVAL: 'warning',
-                SPECIAL_APPROVED: 'primary',
-                SPECIAL_REJECTED: 'danger',
                 PENDING_FINANCE: 'warning',
                 FINANCE_APPROVED: 'success',
                 FINANCE_REJECTED: 'danger',

@@ -37,7 +37,7 @@ public class ExpenseStateMachine {
             ExpenseStatus.PENDING_APPROVAL.getCode()
         ));
         VALID_TRANSITIONS.put(ExpenseStatus.PENDING_APPROVAL.getCode(), Arrays.asList(
-            ExpenseStatus.PENDING_FINANCE.getCode(),
+            ExpenseStatus.MANAGER_APPROVED.getCode(),
             ExpenseStatus.PENDING_SPECIAL_APPROVAL.getCode(),
             ExpenseStatus.MANAGER_REJECTED.getCode()
         ));
@@ -48,7 +48,7 @@ public class ExpenseStateMachine {
             ExpenseStatus.DRAFT.getCode()
         ));
         VALID_TRANSITIONS.put(ExpenseStatus.PENDING_SPECIAL_APPROVAL.getCode(), Arrays.asList(
-            ExpenseStatus.PENDING_FINANCE.getCode(),
+            ExpenseStatus.SPECIAL_APPROVED.getCode(),
             ExpenseStatus.SPECIAL_REJECTED.getCode()
         ));
         VALID_TRANSITIONS.put(ExpenseStatus.SPECIAL_APPROVED.getCode(), Arrays.asList(
@@ -71,12 +71,12 @@ public class ExpenseStateMachine {
 
         NEXT_STATUS_ON_SUBMIT.put(ExpenseStatus.DRAFT.getCode(), ExpenseStatus.PENDING_APPROVAL.getCode());
 
-        NEXT_STATUS_ON_MANAGER_APPROVE.put(ExpenseStatus.PENDING_APPROVAL.getCode(), ExpenseStatus.PENDING_FINANCE.getCode());
+        NEXT_STATUS_ON_MANAGER_APPROVE.put(ExpenseStatus.PENDING_APPROVAL.getCode(), ExpenseStatus.MANAGER_APPROVED.getCode());
         NEXT_STATUS_ON_MANAGER_APPROVE_OVER.put(ExpenseStatus.PENDING_APPROVAL.getCode(), ExpenseStatus.PENDING_SPECIAL_APPROVAL.getCode());
 
         NEXT_STATUS_ON_MANAGER_REJECT.put(ExpenseStatus.PENDING_APPROVAL.getCode(), ExpenseStatus.MANAGER_REJECTED.getCode());
 
-        NEXT_STATUS_ON_SPECIAL_APPROVE.put(ExpenseStatus.PENDING_SPECIAL_APPROVAL.getCode(), ExpenseStatus.PENDING_FINANCE.getCode());
+        NEXT_STATUS_ON_SPECIAL_APPROVE.put(ExpenseStatus.PENDING_SPECIAL_APPROVAL.getCode(), ExpenseStatus.SPECIAL_APPROVED.getCode());
         NEXT_STATUS_ON_SPECIAL_REJECT.put(ExpenseStatus.PENDING_SPECIAL_APPROVAL.getCode(), ExpenseStatus.SPECIAL_REJECTED.getCode());
 
         NEXT_STATUS_ON_FINANCE_APPROVE.put(ExpenseStatus.PENDING_FINANCE.getCode(), ExpenseStatus.COMPLETED.getCode());

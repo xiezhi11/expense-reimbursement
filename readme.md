@@ -351,4 +351,6 @@ npm run serve
 
 ## 数据库文件说明
 
-H2数据库文件存储在 `backend/src/main/resources/data/` 目录下，支持追加数据存储，重启服务后�
+H2数据库文件存储在 `backend/src/main/resources/data/` 目录下，支持追加数据存储，重启服务后数据不会丢失。
+
+附件文件存储在 `backend/src/main/resources/uploads/` 目录下。

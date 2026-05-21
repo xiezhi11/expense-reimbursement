@@ -18,9 +18,9 @@
                 <el-form-item label="费用类型">
                     <el-select v-model="filterExpenseType" placeholder="请选择" clearable>
                         <el-option label="差旅费" value="差旅费" />
+                        <el-option label="办公费" value="办公费" />
                         <el-option label="招待费" value="招待费" />
-                        <el-option label="办公用品" value="办公用品" />
-                        <el-option label="通讯费" value="通讯费" />
+                        <el-option label="培训费" value="培训费" />
                         <el-option label="其他" value="其他" />
                     </el-select>
                 </el-form-item>
@@ -90,9 +90,9 @@
                     <el-form-item label="费用类型">
                         <el-select v-model="budgetForm.expenseType" placeholder="请选择">
                             <el-option label="差旅费" value="差旅费" />
+                            <el-option label="办公费" value="办公费" />
                             <el-option label="招待费" value="招待费" />
-                            <el-option label="办公用品" value="办公用品" />
-                            <el-option label="通讯费" value="通讯费" />
+                            <el-option label="培训费" value="培训费" />
                             <el-option label="其他" value="其他" />
                         </el-select>
                     </el-form-item>
@@ -104,10 +104,10 @@
                         </el-select>
                     </el-form-item>
                     <el-form-item label="开始日期">
-                        <el-date-picker v-model="budgetForm.periodStartDate" type="date" placeholder="选择日期" value-format="YYYY-MM-DD" />
+                        <el-date-picker v-model="budgetForm.periodStartDate" type="date" placeholder="选择日期" />
                     </el-form-item>
                     <el-form-item label="结束日期">
-                        <el-date-picker v-model="budgetForm.periodEndDate" type="date" placeholder="选择日期" value-format="YYYY-MM-DD" />
+                        <el-date-picker v-model="budgetForm.periodEndDate" type="date" placeholder="选择日期" />
                     </el-form-item>
                     <el-form-item label="预算金额">
                         <el-input-number v-model="budgetForm.totalAmount" :min="0" :precision="2" />
@@ -191,8 +191,7 @@ export default {
             try {
                 const res = await axios.get(`/api/budget`, {
                     params: {
-                        department: filterDepartment.value || undefined,
-                        expenseType: filterExpenseType.value || undefined
+                        department: filterDepartment.value || undefined
                     }
                 })
                 if (res.data.success) {
@@ -256,13 +255,9 @@ export default {
             try {
                 let res
                 if (isEdit.value) {
-                    res = await axios.put(`/api/budget/${editId.value}`, budgetForm.value, {
-                        params: { role: currentUser.role, version: budgetForm.value.version }
-                    })
+                    res = await axios.put(`/api/budget/${editId.value}`, budgetForm.value)
                 } else {
-                    res = await axios.post(`/api/budget`, budgetForm.value, {
-                        params: { role: currentUser.role }
-                    })
+                    res = await axios.post(`/api/budget`, budgetForm.value)
                 }
                 if (res.data.success) {
                     ElMessage.success(isEdit.value ? '更新成功' : '创建成功')
@@ -283,9 +278,7 @@ export default {
                     cancelButtonText: '取消',
                     type: 'warning'
                 })
-                const res = await axios.delete(`/api/budget/${row.id}`, {
-                    params: { role: currentUser.role, version: row.version }
-                })
+                const res = await axios.delete(`/api/budget/${row.id}`)
                 if (res.data.success) {
                     ElMessage.success('删除成功')
                     loadData()
@@ -314,7 +307,6 @@ export default {
                 const res = await axios.post(`/api/budget/${adjustForm.value.id}/adjust`, null, {
                     params: {
                         adjustAmount: adjustForm.value.adjustAmount,
-                        role: currentUser.role,
                         remark: adjustForm.value.remark
                     }
                 })

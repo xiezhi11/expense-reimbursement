@@ -32,9 +32,8 @@
                 <el-table-column prop="occurrenceDate" label="发生日期" width="120" />
                 <el-table-column prop="description" label="报销说明" show-overflow-tooltip />
                 <el-table-column prop="approverName" label="审批人" width="100" />
-                <el-table-column label="操作" width="210">
+                <el-table-column label="操作" width="150">
                     <template #default="{ row }">
-                        <el-button size="small" type="primary" link @click="goToDetail(row.id)">查看</el-button>
                         <el-button size="small" type="primary" @click="handleApprove(row)">通过</el-button>
                         <el-button size="small" type="danger" @click="handleReject(row)">驳回</el-button>
                     </template>
@@ -82,14 +81,12 @@
 
 <script>
 import axios from 'axios'
-import { useRouter } from 'vue-router'
 import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 export default {
     name: 'PendingSpecialApproval',
     setup() {
-        const router = useRouter()
         const currentUser = JSON.parse(localStorage.getItem('user') || '{}')
         const list = ref([])
         const dialogVisible = ref(false)
@@ -136,10 +133,6 @@ export default {
             dialogTitle.value = '超额审批驳回'
             reason.value = ''
             dialogVisible.value = true
-        }
-
-        const goToDetail = (id) => {
-            router.push(`/expense/detail/${id}`)
         }
 
         const confirmAction = async () => {
@@ -206,7 +199,7 @@ export default {
         return {
             list, dialogVisible, dialogTitle, currentExpense,
             isApprove, opinion, reason, loading,
-            loadData, getApprovalLevelText, handleApprove, handleReject, goToDetail, confirmAction
+            loadData, getApprovalLevelText, handleApprove, handleReject, confirmAction
         }
     }
 }

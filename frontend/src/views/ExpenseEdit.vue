@@ -33,27 +33,6 @@
                 </el-form-item>
             </el-form>
 
-            <div class="budget-action">
-                <el-button type="primary" plain @click="checkBudget">检查预算</el-button>
-            </div>
-
-            <el-alert
-                v-if="budgetCheck"
-                :title="budgetCheck.message"
-                :type="budgetAlertType"
-                show-icon
-                class="budget-alert">
-                <template #default>
-                    <div v-if="budgetCheck.hasBudget" class="budget-meta">
-                        <span>预算总额：¥{{ formatMoney(budgetCheck.totalAmount) }}</span>
-                        <span>已使用：¥{{ formatMoney(budgetCheck.usedAmount) }}</span>
-                        <span>预留中：¥{{ formatMoney(budgetCheck.reservedAmount) }}</span>
-                        <span>可用：¥{{ formatMoney(budgetCheck.availableAmount) }}</span>
-                        <span v-if="budgetCheck.isOverBudget">超额：¥{{ formatMoney(budgetCheck.overAmount) }}</span>
-                    </div>
-                </template>
-            </el-alert>
-
             <el-divider />
 
             <div class="attachment-section">
@@ -102,7 +81,7 @@
 import axios from 'axios'
 import { useRouter, useRoute } from 'vue-router'
 import { ref, onMounted, computed } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
 
 export default {
@@ -126,7 +105,6 @@ export default {
         })
 
         const attachments = ref([])
-        const budgetCheck = ref(null)
 
         const rules = {
             expenseType: [{ required: true, message: '请选择费用类型', trigger: 'change' }],
@@ -158,38 +136,6 @@ export default {
             return (size / (1024 * 1024)).toFixed(2) + ' MB'
         }
 
-        const formatMoney = (value) => {
-            return Number(value || 0).toFixed(2)
-        }
-
-        const budgetAlertType = computed(() => {
-            if (!budgetCheck.value) return 'info'
-            if (budgetCheck.value.isOverBudget || budgetCheck.value.canSubmit === false) return 'warning'
-            if (!budgetCheck.value.hasBudget) return 'info'
-            return 'success'
-        })
-
-        const checkBudget = async () => {
-            if (!expense.value.expenseType || !expense.value.amount || !expense.value.occurrenceDate || !currentUser.department) {
-                budgetCheck.value = null
-                return null
-            }
-            const res = await axios.get('/api/budget/check', {
-                params: {
-                    department: currentUser.department,
-                    expenseType: expense.value.expenseType,
-                    date: expense.value.occurrenceDate,
-                    amount: expense.value.amount
-                }
-            })
-            if (res.data.success) {
-                budgetCheck.value = res.data.data
-                return res.data.data
-            }
-            ElMessage.error(res.data.message || '预算检查失败')
-            return null
-        }
-
         const loadExpense = async (id) => {
             try {
                 const res = await axios.get(`/api/expense/${id}?userId=${currentUser.id}&role=${currentUser.role}`)
@@ -199,7 +145,7 @@ export default {
                     return
                 }
                 expense.value = res.data.data
-                const editableStatuses = ['DRAFT', 'MANAGER_REJECTED', 'SPECIAL_REJECTED', 'FINANCE_REJECTED']
+                const editableStatuses = ['DRAFT', 'MANAGER_REJECTED', 'FINANCE_REJECTED']
                 if (!editableStatuses.includes(expense.value.status)) {
                     ElMessage.error('当前状态不允许编辑')
                     router.back()
@@ -255,7 +201,7 @@ export default {
             } else {
                 if (response.errorCode === 'CONCURRENCY_CONFLICT') {
                     ElMessage.error(response.message)
-                    loadExpense(expenseId.value)
+                    loadData(expenseId.value)
                 } else {
                     ElMessage.error(response.message || '上传失败')
                 }
@@ -273,7 +219,7 @@ export default {
                 } else {
                     if (res.data.errorCode === 'CONCURRENCY_CONFLICT') {
                         ElMessage.error(res.data.message)
-                        loadExpense(expenseId.value)
+                        loadData(expenseId.value)
                     } else {
                         ElMessage.error(res.data.message)
                     }
@@ -327,18 +273,6 @@ export default {
                     ElMessage.warning('请先上传发票附件')
                     return
                 }
-                const check = await checkBudget()
-                if (check?.canSubmit === false) {
-                    ElMessage.error(check.message || '当前预算不允许提交')
-                    return
-                }
-                if (check?.isOverBudget) {
-                    await ElMessageBox.confirm(
-                        `${check.message}，提交后将进入超额审批流程。`,
-                        '预算超额确认',
-                        { type: 'warning', confirmButtonText: '继续提交', cancelButtonText: '返回修改' }
-                    )
-                }
                 const version = expense.value.version
                 const res = await axios.post(`/api/expense/submit/${expenseId.value}?userId=${currentUser.id}&role=${currentUser.role}&version=${version}`)
                 if (res.data.success) {
@@ -347,7 +281,7 @@ export default {
                 } else {
                     if (res.data.errorCode === 'CONCURRENCY_CONFLICT') {
                         ElMessage.error(res.data.message)
-                        loadExpense(expenseId.value)
+                        loadData(expenseId.value)
                     } else {
                         ElMessage.error(res.data.message)
                     }
@@ -372,7 +306,6 @@ export default {
 
         return {
             currentUser, formRef, isEdit, expense, attachments, rules, rejectTitle,
-            budgetCheck, budgetAlertType, formatMoney, checkBudget,
             uploadUrl, uploadData, Plus,
             formatFileSize, beforeUpload, handleUploadSuccess, deleteAttachment,
             saveDraft, submitExpense, goBack
@@ -395,24 +328,6 @@ export default {
 
 .reject-alert {
     margin-bottom: 20px;
-}
-
-.budget-alert {
-    max-width: 760px;
-    margin: 0 auto 20px;
-}
-
-.budget-action {
-    max-width: 760px;
-    margin: 0 auto 12px;
-    text-align: right;
-}
-
-.budget-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    line-height: 22px;
 }
 
 .attachment-section {

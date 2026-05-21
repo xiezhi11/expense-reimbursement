@@ -21,18 +21,10 @@ public class BudgetController {
     @Autowired
     private BudgetService budgetService;
 
-    private void requireAdmin(String role) {
-        if (!"ADMIN".equals(role)) {
-            throw new RuntimeException("无权限操作预算");
-        }
-    }
-
     @PostMapping
-    public Map<String, Object> createBudget(@RequestBody Budget budget,
-                                            @RequestParam String role) {
+    public Map<String, Object> createBudget(@RequestBody Budget budget) {
         Map<String, Object> result = new HashMap<>();
         try {
-            requireAdmin(role);
             Budget created = budgetService.createBudget(budget);
             result.put("success", true);
             result.put("data", created);
@@ -46,11 +38,9 @@ public class BudgetController {
     @PutMapping("/{id}")
     public Map<String, Object> updateBudget(@PathVariable Long id,
                                            @RequestBody Budget budget,
-                                           @RequestParam String role,
                                            @RequestParam(required = false) Integer version) {
         Map<String, Object> result = new HashMap<>();
         try {
-            requireAdmin(role);
             Budget updated = budgetService.updateBudget(id, budget, version);
             result.put("success", true);
             result.put("data", updated);
@@ -67,11 +57,9 @@ public class BudgetController {
 
     @DeleteMapping("/{id}")
     public Map<String, Object> deleteBudget(@PathVariable Long id,
-                                           @RequestParam String role,
                                            @RequestParam(required = false) Integer version) {
         Map<String, Object> result = new HashMap<>();
         try {
-            requireAdmin(role);
             budgetService.deleteBudget(id, version);
             result.put("success", true);
         } catch (OptimisticLockingFailureException e) {
@@ -102,15 +90,14 @@ public class BudgetController {
     @GetMapping
     public Map<String, Object> getAllBudgets(
             @RequestParam(required = false) String department,
-            @RequestParam(required = false) String expenseType,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
         Map<String, Object> result = new HashMap<>();
         try {
             Object data;
             if (department != null && date != null) {
                 data = budgetService.getBudgetSummary(department, date);
-            } else if (department != null || expenseType != null) {
-                data = budgetService.getBudgets(department, expenseType);
+            } else if (department != null) {
+                data = budgetService.getBudgetsByDepartment(department);
             } else {
                 data = budgetService.getAllBudgets();
             }
@@ -172,11 +159,9 @@ public class BudgetController {
     @PostMapping("/{id}/adjust")
     public Map<String, Object> adjustBudget(@PathVariable Long id,
                                             @RequestParam BigDecimal adjustAmount,
-                                            @RequestParam String role,
                                             @RequestParam(required = false) String remark) {
         Map<String, Object> result = new HashMap<>();
         try {
-            requireAdmin(role);
             budgetService.adjustBudget(id, adjustAmount, remark);
             result.put("success", true);
         } catch (Exception e) {

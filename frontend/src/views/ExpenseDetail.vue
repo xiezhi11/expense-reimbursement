@@ -25,12 +25,6 @@
                 <el-descriptions-item label="驳回原因" v-if="expense.rejectReason">
                     <span style="color: #f56c6c">{{ expense.rejectReason }}</span>
                 </el-descriptions-item>
-                <el-descriptions-item label="预算超额" v-if="expense.budgetOverAmount">
-                    <span class="over-budget">¥{{ expense.budgetOverAmount?.toFixed(2) }}</span>
-                    <el-tag type="danger" size="small" class="level-tag">{{ getApprovalLevelText(expense.budgetOverLevel) }}</el-tag>
-                </el-descriptions-item>
-                <el-descriptions-item label="超额审批人" v-if="expense.specialApproverName">{{ expense.specialApproverName }}</el-descriptions-item>
-                <el-descriptions-item label="超额审批意见" v-if="expense.specialApproveOpinion" :span="2">{{ expense.specialApproveOpinion }}</el-descriptions-item>
                 <el-descriptions-item label="报销说明" :span="2">{{ expense.description }}</el-descriptions-item>
             </el-descriptions>
 
@@ -161,9 +155,6 @@ export default {
                 PENDING_APPROVAL: '待主管审批',
                 MANAGER_APPROVED: '主管已通过',
                 MANAGER_REJECTED: '主管已驳回',
-                PENDING_SPECIAL_APPROVAL: '待超额审批',
-                SPECIAL_APPROVED: '超额已通过',
-                SPECIAL_REJECTED: '超额已驳回',
                 PENDING_FINANCE: '待财务复核',
                 FINANCE_APPROVED: '财务已通过',
                 FINANCE_REJECTED: '财务已驳回',
@@ -178,9 +169,6 @@ export default {
                 PENDING_APPROVAL: 'warning',
                 MANAGER_APPROVED: 'primary',
                 MANAGER_REJECTED: 'danger',
-                PENDING_SPECIAL_APPROVAL: 'warning',
-                SPECIAL_APPROVED: 'primary',
-                SPECIAL_REJECTED: 'danger',
                 PENDING_FINANCE: 'warning',
                 FINANCE_APPROVED: 'success',
                 FINANCE_REJECTED: 'danger',
@@ -196,15 +184,6 @@ export default {
             return 'info'
         }
 
-        const getApprovalLevelText = (level) => {
-            const map = {
-                LEVEL1: '部门经理审批',
-                LEVEL2: '财务总监审批',
-                LEVEL3: '总经理审批'
-            }
-            return map[level] || level || '-'
-        }
-
         const goBack = () => {
             router.back()
         }
@@ -216,7 +195,7 @@ export default {
         return {
             expense, records, attachments, groupedRecords,
             formatFileSize, formatDateTime, downloadAttachment,
-            getStatusText, getStatusType, getTimelineType, getApprovalLevelText,
+            getStatusText, getStatusType, getTimelineType,
             goBack
         }
     }
@@ -256,15 +235,5 @@ export default {
 .version-time {
     color: #909399;
     font-size: 13px;
-}
-
-.over-budget {
-    color: #f56c6c;
-    font-weight: 600;
-    margin-right: 8px;
-}
-
-.level-tag {
-    vertical-align: middle;
 }
 </style>

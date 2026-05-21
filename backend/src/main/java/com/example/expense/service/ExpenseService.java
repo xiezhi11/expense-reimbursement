@@ -3,13 +3,11 @@ package com.example.expense.service;
 import com.example.expense.config.ExpenseStateMachine;
 import com.example.expense.entity.ApprovalRecord;
 import com.example.expense.entity.Expense;
-import com.example.expense.entity.User;
 import com.example.expense.enums.ApprovalNode;
 import com.example.expense.enums.ExpenseStatus;
 import com.example.expense.repository.ApprovalRecordRepository;
 import com.example.expense.repository.AttachmentRepository;
 import com.example.expense.repository.ExpenseRepository;
-import com.example.expense.repository.UserRepository;
 import jakarta.persistence.criteria.Predicate;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -51,9 +49,6 @@ public class ExpenseService {
 
     @Autowired
     private BudgetService budgetService;
-
-    @Autowired
-    private UserRepository userRepository;
 
     private String generateExpenseNo() {
         return "BX" + System.currentTimeMillis();
@@ -180,9 +175,7 @@ public class ExpenseService {
         String newStatus = ExpenseStatus.PENDING_APPROVAL.getCode();
 
         boolean isReedit = ExpenseStatus.MANAGER_REJECTED.getCode().equals(oldStatus)
-            || ExpenseStatus.SPECIAL_REJECTED.getCode().equals(oldStatus)
-            || ExpenseStatus.FINANCE_REJECTED.getCode().equals(oldStatus)
-            || hasNodeBeenProcessedForVersion(id, currentVersion, ApprovalNode.REEDIT.getCode());
+            || ExpenseStatus.FINANCE_REJECTED.getCode().equals(oldStatus);
 
         Integer newVersion = currentVersion;
         if (isReedit) {
@@ -203,8 +196,6 @@ public class ExpenseService {
 
             existing.setRejectNode(null);
             existing.setRejectReason(null);
-            existing.setBudgetOverLevel(null);
-            existing.setBudgetOverAmount(null);
         }
 
         existing.setStatus(newStatus);
@@ -487,8 +478,6 @@ public class ExpenseService {
         record.setVersion(currentVersion);
         approvalRecordRepository.save(record);
 
-        budgetService.releaseBudgetUsage(id);
-
         Expense saved = expenseRepository.save(existing);
         stateMachine.validateStateIntegrity(saved);
         return saved;
@@ -674,17 +663,14 @@ public class ExpenseService {
 
         for (Expense e : list) {
             total = total.add(e.getAmount());
-        if (ExpenseStatus.PENDING_APPROVAL.getCode().equals(e.getStatus())) {
+            if (ExpenseStatus.PENDING_APPROVAL.getCode().equals(e.getStatus())) {
                 pending = pending.add(e.getAmount());
             }
             if (ExpenseStatus.MANAGER_APPROVED.getCode().equals(e.getStatus()) ||
-                ExpenseStatus.PENDING_SPECIAL_APPROVAL.getCode().equals(e.getStatus()) ||
-                ExpenseStatus.SPECIAL_APPROVED.getCode().equals(e.getStatus()) ||
                 ExpenseStatus.PENDING_FINANCE.getCode().equals(e.getStatus())) {
                 approved = approved.add(e.getAmount());
             }
             if (ExpenseStatus.MANAGER_REJECTED.getCode().equals(e.getStatus()) ||
-                ExpenseStatus.SPECIAL_REJECTED.getCode().equals(e.getStatus()) ||
                 ExpenseStatus.FINANCE_REJECTED.getCode().equals(e.getStatus())) {
                 rejected = rejected.add(e.getAmount());
             }
@@ -772,8 +758,7 @@ public class ExpenseService {
 
             Row headerRow = sheet.createRow(0);
             String[] headers = {"报销单号", "申请人", "费用类型", "报销金额", "发生日期", "报销说明",
-                    "当前状态", "预算超额金额", "超额审批级别", "超额审批人", "超额审批意见", "超额审批时间",
-                    "审批人", "审批意见", "审批时间",
+                    "当前状态", "审批人", "审批意见", "审批时间",
                     "财务人", "财务意见", "财务时间", "驳回原因", "创建时间"};
             for (int i = 0; i < headers.length; i++) {
                 headerRow.createCell(i).setCellValue(headers[i]);
@@ -792,19 +777,14 @@ public class ExpenseService {
                 row.createCell(4).setCellValue(e.getOccurrenceDate().format(dateFormatter));
                 row.createCell(5).setCellValue(e.getDescription() != null ? e.getDescription() : "");
                 row.createCell(6).setCellValue(e.getStatusText());
-                row.createCell(7).setCellValue(e.getBudgetOverAmount() != null ? e.getBudgetOverAmount().doubleValue() : 0);
-                row.createCell(8).setCellValue(e.getBudgetOverLevel() != null ? e.getBudgetOverLevel() : "");
-                row.createCell(9).setCellValue(e.getSpecialApproverName() != null ? e.getSpecialApproverName() : "");
-                row.createCell(10).setCellValue(e.getSpecialApproveOpinion() != null ? e.getSpecialApproveOpinion() : "");
-                row.createCell(11).setCellValue(e.getSpecialApproveTime() != null ? e.getSpecialApproveTime().format(dateTimeFormatter) : "");
-                row.createCell(12).setCellValue(e.getApproverName() != null ? e.getApproverName() : "");
-                row.createCell(13).setCellValue(e.getApproveOpinion() != null ? e.getApproveOpinion() : "");
-                row.createCell(14).setCellValue(e.getApproveTime() != null ? e.getApproveTime().format(dateTimeFormatter) : "");
-                row.createCell(15).setCellValue(e.getFinanceName() != null ? e.getFinanceName() : "");
-                row.createCell(16).setCellValue(e.getFinanceOpinion() != null ? e.getFinanceOpinion() : "");
-                row.createCell(17).setCellValue(e.getFinanceTime() != null ? e.getFinanceTime().format(dateTimeFormatter) : "");
-                row.createCell(18).setCellValue(e.getRejectReason() != null ? e.getRejectReason() : "");
-                row.createCell(19).setCellValue(e.getCreateTime().format(dateTimeFormatter));
+                row.createCell(7).setCellValue(e.getApproverName() != null ? e.getApproverName() : "");
+                row.createCell(8).setCellValue(e.getApproveOpinion() != null ? e.getApproveOpinion() : "");
+                row.createCell(9).setCellValue(e.getApproveTime() != null ? e.getApproveTime().format(dateTimeFormatter) : "");
+                row.createCell(10).setCellValue(e.getFinanceName() != null ? e.getFinanceName() : "");
+                row.createCell(11).setCellValue(e.getFinanceOpinion() != null ? e.getFinanceOpinion() : "");
+                row.createCell(12).setCellValue(e.getFinanceTime() != null ? e.getFinanceTime().format(dateTimeFormatter) : "");
+                row.createCell(13).setCellValue(e.getRejectReason() != null ? e.getRejectReason() : "");
+                row.createCell(14).setCellValue(e.getCreateTime().format(dateTimeFormatter));
             }
 
             for (int i = 0; i < headers.length; i++) {
@@ -829,10 +809,7 @@ public class ExpenseService {
                     predicates.add(root.get("status").in(
                         ExpenseStatus.PENDING_APPROVAL.getCode(),
                         ExpenseStatus.MANAGER_APPROVED.getCode(),
-                        ExpenseStatus.MANAGER_REJECTED.getCode(),
-                        ExpenseStatus.PENDING_SPECIAL_APPROVAL.getCode(),
-                        ExpenseStatus.SPECIAL_APPROVED.getCode(),
-                        ExpenseStatus.SPECIAL_REJECTED.getCode()
+                        ExpenseStatus.MANAGER_REJECTED.getCode()
                     ));
                 } else if ("FINANCE".equals(role)) {
                     predicates.add(root.get("status").in(
@@ -863,15 +840,6 @@ public class ExpenseService {
             }
             return cb.and(predicates.toArray(new Predicate[0]));
         };
-    }
-
-    private String getUserDepartment(Long userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("申请人不存在，无法匹配预算部门"));
-        if (user.getDepartment() == null || user.getDepartment().trim().isEmpty()) {
-            throw new RuntimeException("申请人未配置部门，无法匹配预算");
-        }
-        return user.getDepartment();
     }
 
     private boolean hasNodeBeenProcessed(Long expenseId, String nodeCode) {

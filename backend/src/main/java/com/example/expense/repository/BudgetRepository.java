@@ -53,12 +53,6 @@ public interface BudgetRepository extends JpaRepository<Budget, Long> {
 
     List<Budget> findByStatus(String status);
 
-    @Query("SELECT b FROM Budget b WHERE " +
-           "(:department IS NULL OR :department = '' OR b.department = :department) " +
-           "AND (:expenseType IS NULL OR :expenseType = '' OR b.expenseType = :expenseType)")
-    List<Budget> findByFilters(@Param("department") String department,
-                               @Param("expenseType") String expenseType);
-
     @Query("SELECT b FROM Budget b WHERE b.periodStartDate <= :endDate AND b.periodEndDate >= :startDate")
     List<Budget> findByDateRange(@Param("startDate") LocalDate startDate,
                                  @Param("endDate") LocalDate endDate);
